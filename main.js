@@ -246,6 +246,12 @@
     }
   `;
 
+  const cssRemoveNewTag = `
+    yt-lockup-view-model yt-thumbnail-view-model yt-thumbnail-badge-view-model:has(.ytBadgeShapeThumbnailSpecial) {
+      display: none !important;
+    }
+  `
+
   const cssHideOriginalPlayer = `
     body.zenified-custom-player #player:not(.ytd-shorts):not(.ytd-channel-video-player-renderer),
     body.zenified-custom-player #player-full-bleed-container {
@@ -947,6 +953,7 @@
           ${createToggleHtml('remove-news', 'Remove News')}
           ${createToggleHtml('remove-recommended', 'Remove Recommended')}
           ${createToggleHtml('remove-super-thanks', 'Remove Super Thanks')}
+          ${createToggleHtml('remove-super-thanks', 'Remove New Tag')}
         </div>`;
       document.body.appendChild(popup);
 
@@ -968,6 +975,7 @@
       initCheckboxToggle('remove-news', 'zenified-remove-news', cssRemoveNews);
       initCheckboxToggle('remove-recommended', 'zenified-remove-recommended', cssRemoveRecommended);
       initCheckboxToggle('remove-super-thanks', 'zenified-remove-super-thanks', cssRemoveSuperThanks);
+      initCheckboxToggle('remove-new-tag', 'zenified-remove-new-tag', cssRemoveNewTag);
 
       initCustomPlayer();
     }
