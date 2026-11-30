@@ -1299,5 +1299,5 @@
   // ============================================================
 
   if (window.top === window.self)
-    console.log(`%c✔ Zenified loaded successfully (v${version})`, 'background: #0a0; color: #fff; padding: 8px; font-weight: bold; border-radius: 18px;');
+    console.log(`%c✔ Zenified loaded successfully (v${version})`, 'background: linear-gradient(135deg, #022c22 0%, #064e3b 100%); color: #6ee7b7; font-family: Consolas, Monaco, monospace; font-size: 13px; padding: 10px 20px; border-radius: 8px; border: 1px solid #059669; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);');
 })();
