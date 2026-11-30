@@ -953,7 +953,7 @@
           ${createToggleHtml('remove-news', 'Remove News')}
           ${createToggleHtml('remove-recommended', 'Remove Recommended')}
           ${createToggleHtml('remove-super-thanks', 'Remove Super Thanks')}
-          ${createToggleHtml('remove-super-thanks', 'Remove New Tag')}
+          ${createToggleHtml('remove-new-tag', 'Remove New Tag')}
         </div>`;
       document.body.appendChild(popup);
 
