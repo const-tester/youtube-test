@@ -1,5 +1,5 @@
 (function () {
-  const version = '0.5.0';
+  const version = '0.5.1';
 
   // ============================================================
   //  CONSTANTS AND CSS BLOCKS
@@ -250,7 +250,7 @@
     yt-lockup-view-model yt-thumbnail-view-model yt-thumbnail-badge-view-model:has(.ytBadgeShapeThumbnailSpecial) {
       display: none !important;
     }
-  `
+  `;
 
   const cssHideOriginalPlayer = `
     body.zenified-custom-player #player:not(.ytd-shorts):not(.ytd-channel-video-player-renderer),
@@ -258,6 +258,11 @@
       visibility: hidden !important;
     }
   `;
+
+  const BEZEL_ICONS = {
+    pause: `<svg fill="none" height="36" viewBox="0 0 36 36" width="36"><path d="M 12.75 4.5 L 9.75 4.5 C 9.15 4.5 8.58 4.73 8.15 5.15 C 7.73 5.58 7.5 6.15 7.5 6.75 L 7.5 29.25 C 7.5 29.84 7.73 30.41 8.15 30.84 C 8.58 31.26 9.15 31.5 9.75 31.5 L 12.75 31.5 C 13.34 31.5 13.91 31.26 14.34 30.84 C 14.76 30.41 15 29.84 15 29.25 L 15 6.75 C 15 6.15 14.76 5.58 14.34 5.15 C 13.91 4.73 13.34 4.5 12.75 4.5 Z M 26.25 4.5 L 23.25 4.5 C 22.65 4.5 22.08 4.73 21.65 5.15 C 21.23 5.58 21 6.15 21 6.75 V 29.25 C 21 29.84 21.23 30.41 21.65 30.84 C 22.08 31.26 22.65 31.5 23.25 31.5 L 26.25 31.5 C 26.84 31.5 27.41 31.26 27.84 30.84 C 28.26 30.41 28.5 29.84 28.5 29.25 V 6.75 L 28.5 6.75 C 28.5 6.15 28.26 5.58 27.84 5.15 C 27.41 4.73 26.84 4.5 26.25 4.5 Z" fill="white"></path></svg>`,
+    play: `<svg fill="none" height="36" viewBox="0 0 36 36" width="36"><path d="M 17 8.6 L 10.89 4.99 C 9.39 4.11 7.5 5.19 7.5 6.93 C 7.5 6.93 7.5 6.93 7.5 6.93 L 7.5 29.06 C 7.5 30.8 9.39 31.88 10.89 31 C 10.89 31 10.89 31 10.89 31 L 17 27.4 C 17 27.4 17 27.4 17 27.4 C 17 27.4 17 27.4 17 27.4 L 17 8.6 C 17 8.6 17 8.6 17 8.6 C 17 8.6 17 8.6 17 8.6 Z M 17 8.6 L 17 8.6 C 17 8.6 17 8.6 17 8.6 C 17 8.6 17 8.6 17 8.6 V 27.4 C 17 27.4 17 27.4 17 27.4 C 17 27.4 17 27.4 17 27.4 L 33 18 C 33 18 33 18 33 18 C 33 18 33 18 33 18 V 18 L 17 8.6 C 17 8.6 17 8.6 17 8.6 C 17 8.6 17 8.6 17 8.6 Z" fill="white"></path></svg>`,
+  };
 
   // ============================================================
   //  MAIN UTILITIES
@@ -364,7 +369,7 @@
           display: block !important;
         }
 
-        /* BUTTONS /*
+        /* BUTTONS */
 
         /* 1. Play/Pause button (Anchored to the left) */
         ytm-custom-control .player-controls-middle-core-buttons {
@@ -588,8 +593,7 @@
           left: unset !important;
           bottom: 69px !important;
           right: 12px !important;
-          right: 12px !important;
-          background-color:  rgba(0, 0, 0, .6) !important;
+          background-color: rgba(0, 0, 0, .6) !important;
         }
 
         #bottom-sheet-wrapper .ytSpecBottomSheetLayoutHost .ytListItemViewModelMainContainer > :nth-child(1) *,
@@ -635,6 +639,42 @@
       document.head.appendChild(style);
     };
     injectEmbedCSS();
+
+    const setupEmbedPlaybackNotifier = () => {
+      let hasStarted = false;
+
+      const bindVideo = (video) => {
+        if (!video || video.dataset.zenifiedPlaybackBound === 'true') return;
+        video.dataset.zenifiedPlaybackBound = 'true';
+
+        video.addEventListener('play', () => {
+          if (!hasStarted) {
+            hasStarted = true;
+            return;
+          }
+          if (window.parent !== window) {
+            window.parent.postMessage({ type: 'ZENIFIED_VIDEO_STATE', state: 'play' }, '*');
+          }
+        });
+
+        video.addEventListener('pause', () => {
+          if (!hasStarted || video.seeking || video.ended) return;
+          if (window.parent !== window) {
+            window.parent.postMessage({ type: 'ZENIFIED_VIDEO_STATE', state: 'pause' }, '*');
+          }
+        });
+      };
+
+      const existingVideo = document.querySelector('video');
+      if (existingVideo) bindVideo(existingVideo);
+
+      const observer = new MutationObserver(() => {
+        const video = document.querySelector('video');
+        if (video) bindVideo(video);
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    };
+    setupEmbedPlaybackNotifier();
 
     return;
   }
@@ -987,6 +1027,33 @@
 
   let positionSyncInterval = null;
   let playerResizeObserver = null;
+  let isCustomPlayerPaused = false;
+
+  function showPlayerBezel(state) {
+    if (localStorage.getItem('zenified-remove-player-ads') !== 'true') return;
+
+    const playerContainer = document.getElementById('zenified-custom-player');
+    const iconMarkup = BEZEL_ICONS[state];
+    if (!playerContainer || !iconMarkup) return;
+
+    const existingBezel = document.getElementById('zenified-bezel-overlay');
+    if (existingBezel) existingBezel.remove();
+
+    const bezel = document.createElement('div');
+    bezel.id = 'zenified-bezel-overlay';
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.className = 'zenified-bezel-icon';
+    iconWrapper.innerHTML = iconMarkup;
+
+    bezel.appendChild(iconWrapper);
+    playerContainer.appendChild(bezel);
+
+    bezel.addEventListener('animationend', () => bezel.remove(), { once: true });
+    setTimeout(() => {
+      if (bezel.parentNode) bezel.remove();
+    }, 1050);
+  }
 
   function syncPlayerPosition() {
     const player = document.getElementById('zenified-custom-player');
@@ -1066,6 +1133,10 @@
               const newSrc = `https://www.wikimedia.org/?zenifiedEmbed=${videoId}&t=${formattedStartTime}`;
               
               if (iframe.src !== newSrc) {
+                isCustomPlayerPaused = false;
+                const existingBezel = document.getElementById('zenified-bezel-overlay');
+                if (existingBezel) existingBezel.remove();
+
                 iframe.style.opacity = '0'; // Hide briefly until the new video loads
                 iframe.src = newSrc;
                 
@@ -1105,6 +1176,8 @@
     const videoId = getVideoIdFromUrl();
     if (!videoId) return;
 
+    isCustomPlayerPaused = false;
+
     const playerContainer = document.createElement('div');
     playerContainer.id = 'zenified-custom-player';
     // Position absolute and z-index 1999 to naturally stay under YouTube's header (z-index 2000)
@@ -1132,6 +1205,9 @@
         if (event.data === 'ZENIFIED_WIKIMEDIA_READY') {
           const iframe = document.getElementById('zenified-wikimedia-iframe');
           if (iframe) iframe.style.opacity = '1';
+        } else if (event.data && event.data.type === 'ZENIFIED_VIDEO_STATE') {
+          isCustomPlayerPaused = event.data.state === 'pause';
+          showPlayerBezel(event.data.state);
         }
       });
       window.zenifiedMessageListenerAdded = true;
@@ -1173,11 +1249,13 @@
 
   function togglePlayPause() {
     const iframe = document.getElementById('zenified-wikimedia-iframe');
-    if (iframe && iframe.contentWindow)
+    if (iframe && iframe.contentWindow) {
+      const command = isCustomPlayerPaused ? 'playVideo' : 'pauseVideo';
       iframe.contentWindow.postMessage(
-        '{"event":"command","func":"pauseVideo","args":""}',
+        `{"event":"command","func":"${command}","args":""}`,
         '*',
       );
+    }
   }
 
   function toggleFullscreen() {
@@ -1200,6 +1278,9 @@
   }
 
   function setupPlayerEventListeners() {
+    if (window.zenifiedKeyListenerAdded) return;
+    window.zenifiedKeyListenerAdded = true;
+
     document.addEventListener('keydown', function (e) {
       if (!document.getElementById('zenified-custom-player')) return;
       switch (e.key.toLowerCase()) {
@@ -1251,6 +1332,8 @@
     if (player)
       player.remove();
 
+    isCustomPlayerPaused = false;
+
     if (playerResizeObserver) {
       playerResizeObserver.disconnect();
       playerResizeObserver = null;
@@ -1289,6 +1372,56 @@
       
       #zenified-play-pause-overlay:hover {
         opacity: 1 !important;
+      }
+
+      @keyframes ytp-delhi-modern-bezel-fadeout {
+        0% {
+          opacity: 1;
+          transform: scale(0.85);
+        }
+        20% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.25);
+        }
+      }
+
+      #zenified-bezel-overlay {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        margin: auto;
+        width: 78px;
+        height: 78px;
+        backdrop-filter: var(--yt-frosted-glass-backdrop-filter-override, blur(16px));
+        -webkit-backdrop-filter: var(--yt-frosted-glass-backdrop-filter-override, blur(16px));
+        border-radius: 39px;
+        background: var(--yt-sys-color-baseline--overlay-background-medium, var(--yt-sys-color-baseline--overlay-background medium, rgba(0, 0, 0, .6)));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 10;
+        animation: 1s cubic-bezier(0.05, 0, 0, 1) 0s 1 normal forwards running ytp-delhi-modern-bezel-fadeout;
+      }
+
+      #zenified-bezel-overlay .zenified-bezel-icon {
+        width: 54px;
+        height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #zenified-bezel-overlay .zenified-bezel-icon svg {
+        width: 54px;
+        height: 54px;
+        display: block;
       }
     `;
     document.head.appendChild(style);
