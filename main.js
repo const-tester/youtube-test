@@ -1,5 +1,5 @@
 (function () {
-  const version = '0.5.2';
+  const version = '0.5.3';
 
   // ============================================================
   //  CONSTANTS AND CSS BLOCKS
@@ -371,7 +371,7 @@
 
         /* BUTTONS */
 
-        /* 1. Play/Pause button (Anchored to the left) */
+        /* 1. Play/Pause/Replay button (Anchored to the left) */
         ytm-custom-control .player-controls-middle-core-buttons {
           position: absolute !important;
           left: 0 !important;
@@ -644,12 +644,20 @@
 
     const setupEmbedPlaybackNotifier = () => {
       let hasStarted = false;
+      let pauseTimer = null;
+
+      const isVideoAtEnd = (video) => {
+        if (video.ended) return true;
+        if (video.duration > 0 && (video.duration - video.currentTime) <= 0.5) return true;
+        return Boolean(document.querySelector('.html5-video-player.ended-mode'));
+      };
 
       const bindVideo = (video) => {
         if (!video || video.dataset.zenifiedPlaybackBound === 'true') return;
         video.dataset.zenifiedPlaybackBound = 'true';
 
         video.addEventListener('play', () => {
+          clearTimeout(pauseTimer);
           if (!hasStarted) {
             hasStarted = true;
             return;
@@ -660,9 +668,21 @@
         });
 
         video.addEventListener('pause', () => {
-          if (!hasStarted || video.seeking || video.ended) return;
+          clearTimeout(pauseTimer);
+          if (!hasStarted || video.seeking || isVideoAtEnd(video)) return;
+
+          pauseTimer = setTimeout(() => {
+            if (!video.paused || video.seeking || isVideoAtEnd(video)) return;
+            if (window.parent !== window) {
+              window.parent.postMessage({ type: 'ZENIFIED_VIDEO_STATE', state: 'pause' }, '*');
+            }
+          }, 60);
+        });
+
+        video.addEventListener('ended', () => {
+          clearTimeout(pauseTimer);
           if (window.parent !== window) {
-            window.parent.postMessage({ type: 'ZENIFIED_VIDEO_STATE', state: 'pause' }, '*');
+            window.parent.postMessage({ type: 'ZENIFIED_VIDEO_STATE', state: 'ended' }, '*');
           }
         });
       };
@@ -1208,6 +1228,12 @@
           const iframe = document.getElementById('zenified-wikimedia-iframe');
           if (iframe) iframe.style.opacity = '1';
         } else if (event.data && event.data.type === 'ZENIFIED_VIDEO_STATE') {
+          if (event.data.state === 'ended') {
+            isCustomPlayerPaused = true;
+            const existingBezel = document.getElementById('zenified-bezel-overlay');
+            if (existingBezel) existingBezel.remove();
+            return;
+          }
           isCustomPlayerPaused = event.data.state === 'pause';
           showPlayerBezel(event.data.state);
         }
