@@ -154,7 +154,7 @@
     #below ytd-watch-metadata #top-row #owner ytd-video-owner-renderer #sponsor-button,
 
     /* "0€ el primer mes" on channel */
-    ytd-browse #header #page-header yt-attribution-view-model:has(path[d^='M11.326 2H3.5A1.5 1.5 0 002']),
+    ytd-browse #header #page-header yt-attribution-view-model:has(path[d^='M5.663 1H1.75a.75.75 0 00-.75.75v3.913c0 .199.08.39.22.53l4.776']),
     
     /* "Unirme" on channel */
     ytd-browse #header #page-header yt-flexible-actions-view-model [class*='ytFlexibleActionsViewModelAction']:has(path[d^='M12 23c6.075 0 11-4.925 11-11S18.075']),
@@ -165,6 +165,7 @@
     /* "Vídeos exclusivos para miembros" on channel */
     ytd-browse #primary #contents ytd-item-section-renderer:has(path[d^='M6 .5a5.5 5.5 0 100']),
     ytd-browse #primary #contents ytd-item-section-renderer:has(path[d^='M11.326 2H3.5A1.5 1.5 0 002']),
+    ytd-browse #primary #contents ytd-item-section-renderer:has(path[d^='M5.663 1H1.75a.75.75 0 00-.75.75v3.913c0 .199.08.39.22.53l4.776']),
     
     /* "Miembros primero" tag on video description */
     #primary ytd-watch-metadata #description ytd-watch-info-text yt-formatted-string a[href='#'],
@@ -173,10 +174,12 @@
     /* Videos on feed */
     ytd-rich-item-renderer:has(path[d^='M6 .5a5.5 5.5 0 100']),
     ytd-rich-item-renderer:has(path[d^='M11.326 2H3.5A1.5 1.5 0 002']),
+    ytd-rich-item-renderer:has(path[d^='M5.663 1H1.75a.75.75 0 00-.75.75v3.913c0 .199.08.39.22.53l4.776']),
     
     /* Videos on video */
     yt-lockup-view-model:has(path[d^='M6 .5a5.5 5.5 0 100']),
-    yt-lockup-view-model:has(path[d^='M11.326 2H3.5A1.5 1.5 0 002']) {
+    yt-lockup-view-model:has(path[d^='M11.326 2H3.5A1.5 1.5 0 002']),
+    yt-lockup-view-model:has(path[d^='M5.663 1H1.75a.75.75 0 00-.75.75v3.913c0 .199.08.39.22.53l4.776']) {
       display: none !important;
     }
   `;
