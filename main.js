@@ -1,5 +1,5 @@
 (function () {
-  const version = '0.5.1';
+  const version = '0.5.2';
 
   // ============================================================
   //  CONSTANTS AND CSS BLOCKS
@@ -385,8 +385,9 @@
           align-items: center !important;
           justify-content: center !important;
         }
-
-        .player-control-play-pause-icon {
+        
+        .player-control-play-pause-icon,
+        .endscreen-replay-button {
           background: transparent !important;
           padding: 0 !important;
           margin: 0 !important;
@@ -396,8 +397,9 @@
           align-items: center !important;
           justify-content: center !important;
         }
-
-        .player-control-play-pause-icon c3-icon {
+        
+        .player-control-play-pause-icon c3-icon,
+        .endscreen-replay-button c3-icon {
           width: 24px !important;
           height: 24px !important;
           padding: 0 !important;
