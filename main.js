@@ -210,7 +210,7 @@
 
   const cssRemoveNews = `
     /* News section on feed */
-    ytd-rich-section-renderer:not(:has(a[href*='/shorts'])):not(:has(ytd-rating-survey-renderer)):not(:has(a[href*='/premium'])) {
+    ytd-rich-section-renderer:not(:has(a[href*='/shorts'])):not(:has(ytd-rating-survey-renderer)):not(:has(a[href*='/premium'])):not:has(#subscribe-button a[href*='/feed/channels']) {
       display: none !important;
     }
   `;
