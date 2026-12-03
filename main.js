@@ -63,8 +63,12 @@
     #masthead-ad,
     #offer-module,
     tp-yt-paper-dialog:has(yt-mealbar-promo-renderer),
+    
     /* "Pásate a Youtube Premium" on video */
-    #secondary #contents yt-lockup-view-model:has(a[href*='/premium']) {
+    #secondary #contents yt-lockup-view-model:has(a[href*='/premium']),
+    
+    /* "Descarga y reproduce offline contenido de gaming con Premium" on feed */
+    ytd-rich-section-renderer:has(a[href*='/premium']) {
       display: none !important;
     }
   `;
@@ -189,24 +193,24 @@
     #contentContainer #sections ytd-guide-section-renderer:nth-of-type(1) #items ytd-guide-entry-renderer:nth-of-type(2),
     
     /* Shorts section on feed */
-    ytd-rich-section-renderer:has(a[href*="/shorts"]),
+    ytd-rich-section-renderer:has(a[href*='/shorts']),
     
     /* Shorts section on search */
-    grid-shelf-view-model:has(a[href*="/shorts"]),
-    ytd-video-renderer:has(a[href*="/shorts"]),
+    grid-shelf-view-model:has(a[href*='/shorts']),
+    ytd-video-renderer:has(a[href*='/shorts']),
     
     /* Shorts section on video */
-    ytd-reel-shelf-renderer:has(a[href*="/shorts"]),
+    ytd-reel-shelf-renderer:has(a[href*='/shorts']),
     
     /* Shorts tab on collapsed sidebar */
-    ytd-mini-guide-renderer #items ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]) {
+    ytd-mini-guide-renderer #items ytd-mini-guide-entry-renderer:has(a[href*='/shorts']) {
       display: none !important;
     }
   `;
 
   const cssRemoveNews = `
     /* News section on feed */
-    ytd-rich-section-renderer:not(:has(a[href*="/shorts"])):not(:has(ytd-rating-survey-renderer)) {
+    ytd-rich-section-renderer:not(:has(a[href*='/shorts'])):not(:has(ytd-rating-survey-renderer)):not(:has(a[href*='/premium'])) {
       display: none !important;
     }
   `;
@@ -225,16 +229,16 @@
     ytd-horizontal-card-list-renderer,
     
     /* "Más relevante" */
-    ytd-rich-section-renderer:has(ytd-rich-shelf-renderer ytd-rich-item-renderer):not(:has(a[href*="/shorts"])),
+    ytd-rich-section-renderer:has(ytd-rich-shelf-renderer ytd-rich-item-renderer):not(:has(a[href*='/shorts'])),
     
     /* "Descubre más temas" */
     ytd-rich-section-renderer:has(ytd-chips-shelf-with-video-shelf-renderer ytd-rich-shelf-renderer #contents ytd-rich-item-renderer),
     
-    /* "Reproduce contenido en segundo plano con YouTube Premium */
+    /* "Reproduce contenido en segundo plano con YouTube Premium" */
     ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer #visible-content-wrapper #visible-video-container ytd-rich-grid-media),
     
     /* "¿Qué te ha parecido este vídeo?" */
-    ytd-rich-section-renderer:has(ytd-rating-survey-renderer):not(:has(a[href*="/shorts"])),
+    ytd-rich-section-renderer:has(ytd-rating-survey-renderer):not(:has(a[href*='/shorts'])),
     
     /* "¿No está recibiendo las recomendaciones adecuadas?" */
     ytd-feed-nudge-renderer.ytd-item-section-renderer:has(div#dismissible.ytd-feed-nudge-renderer) {
