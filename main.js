@@ -179,6 +179,11 @@
     ytd-rich-item-renderer:has(path[d^='M6 .5a5.5 5.5 0 100']),
     ytd-rich-item-renderer:has(path[d^='M11.326 2H3.5A1.5 1.5 0 002']),
     ytd-rich-item-renderer:has(path[d^='M5.663 1H1.75a.75.75 0 00-.75.75v3.913c0 .199.08.39.22.53l4.776']),
+
+    /* "Saca más partido a las suscripciones (miembros)" on feed */
+    ytd-rich-section-renderer:has(path[d^='M6 .5a5.5 5.5 0 100']),
+    ytd-rich-section-renderer:has(path[d^='M11.326 2H3.5A1.5 1.5 0 002']),
+    ytd-rich-section-renderer:has(path[d^='M5.663 1H1.75a.75.75 0 00-.75.75v3.913c0 .199.08.39.22.53l4.776']),
     
     /* Videos on video */
     yt-lockup-view-model:has(path[d^='M6 .5a5.5 5.5 0 100']),
@@ -227,6 +232,9 @@
     
     /* "Otra gente también busca" on search */
     ytd-horizontal-card-list-renderer,
+
+    /* "Saca más partido a las suscripciones (todos)" on feed */
+    ytd-rich-section-renderer:has(a[href*='/channel_memberships']),
     
     /* "Más relevante" */
     ytd-rich-section-renderer:has(ytd-rich-shelf-renderer ytd-rich-item-renderer):not(:has(a[href*='/shorts'])),
