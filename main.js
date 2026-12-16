@@ -1,5 +1,5 @@
 (function () {
-  const version = '0.5.3';
+  const version = '0.5.4';
 
   // ============================================================
   //  CONSTANTS AND CSS BLOCKS
@@ -223,6 +223,9 @@
   const cssRemoveRecommended = `
     /* "Destacado de YouTube" on video */
     ytd-rich-item-renderer:has(.ytBadgeShapeHost.ytBadgeShapePromoted.ytBadgeShapeTypography),
+
+    /* Vídeos más hypeados esta semana" on feed */
+    ytd-rich-section-renderer:has(a[href*='/feed/hype']),
     
     /* "¿Te gusta esta recomendación?" */
     lockup-attachments-view-model:has(yt-slimline-survey-view-model path[d^='M24.88,26.5c-0.19,0-0.38-0.11-0.46-0.3C23.3']),
