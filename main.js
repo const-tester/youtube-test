@@ -14,7 +14,7 @@
     ytd-video-masthead-ad-primary-video-renderer,
     ytd-in-feed-ad-layout-renderer,
     ytd-ad-slot-renderer,
-    ytd-statement-banner-renderer,
+    ytd-statement-banner-renderer:not(:has(a[href*='/recap'])),
     ytd-banner-promo-renderer-background,
     ytd-ad-slot-renderer,
     ytd-in-feed-ad-layout-renderer,
@@ -215,7 +215,7 @@
 
   const cssRemoveNews = `
     /* News section on feed */
-    ytd-rich-section-renderer:not(:has(a[href*='/shorts'])):not(:has(ytd-rating-survey-renderer)):not(:has(a[href*='/premium'])):not:has(#subscribe-button a[href*='/feed/channels']) {
+    ytd-rich-section-renderer:not(:has(a[href*='/shorts'])):not(:has(ytd-rating-survey-renderer)):not(:has(a[href*='/premium'])):not(:has(#subscribe-button a[href*='/feed/channels'])):not(:has(ytd-statement-banner-renderer a[href*='/recap'])) {
       display: none !important;
     }
   `;
